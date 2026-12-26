@@ -80,3 +80,77 @@ while (true)
 }
 
 Console.WriteLine($"[{customerName}]"); // temporary: for testing only
+
+
+
+// Task 03
+string origin;
+
+while (true)
+{
+    Console.Write("Origin: ");
+    origin = ToCenterName(Console.ReadLine() ?? "");
+
+    if (origin != "")
+    {
+        break;
+    }
+
+    Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+}
+
+string destination;
+
+while (true)
+{
+    Console.Write("Destination: ");
+    destination = ToCenterName(Console.ReadLine() ?? "");
+
+    if (destination == "")
+    {
+        Console.WriteLine("Unknown center. Enter Berlin, Cairo or Dubai.");
+    }
+    else if (destination == origin)
+    {
+        Console.WriteLine("Destination must be different from origin.");
+    }
+    else
+    {
+        break;
+    }
+}
+
+string category;
+
+while (true)
+{
+    Console.Write("Category (Express / Standard / Heavy Cargo): ");
+
+    category = (Console.ReadLine() ?? "").Trim().ToUpperInvariant() switch
+    {
+        "EXPRESS" => "Express",
+        "STANDARD" => "Standard",
+        "HEAVY CARGO" => "Heavy Cargo",
+        _ => ""
+    };
+
+    if (category != "")
+    {
+        break;
+    }
+
+    Console.WriteLine("Unknown category.");
+}
+
+Console.WriteLine($"[{origin} -> {destination}, {category}]"); // temporary
+
+static string ToCenterName(string input)
+{
+    return input.Trim().ToUpperInvariant() switch
+    {
+        "BERLIN" => "Berlin",
+        "CAIRO" => "Cairo",
+        "DUBAI" => "Dubai",
+        _ => ""
+    };
+}
