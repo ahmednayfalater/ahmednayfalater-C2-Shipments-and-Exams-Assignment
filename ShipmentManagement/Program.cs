@@ -275,3 +275,41 @@ static TimeOnly GetCutoffTime(string center)
         _ => new TimeOnly(16, 0)
     };
 }
+
+
+// Task 06
+int deliveryDays = category switch
+{
+    "Express" => 1,
+    "Standard" => 3,
+    _ => 5
+};
+
+DateOnly deadlineDate = DateOnly.FromDateTime(dispatchDestination);
+int countedDays = 0;
+
+while (countedDays < deliveryDays)
+{
+    deadlineDate = deadlineDate.AddDays(1);
+
+    if (IsWorkingDay(destination, deadlineDate.DayOfWeek))
+    {
+        countedDays++;
+    }
+}
+
+DateTime deadlineLocal = deadlineDate.ToDateTime(GetClosingTime(destination));
+DateTime deadlineUtc = TimeZoneInfo.ConvertTimeToUtc(deadlineLocal, destinationZone);
+
+// temporary
+Console.WriteLine($"[deadline {deadlineLocal:yyyy-MM-dd HH:mm} ({destination}) | UTC {deadlineUtc:yyyy-MM-dd HH:mm}]");
+
+static TimeOnly GetClosingTime(string center)
+{
+    return center switch
+    {
+        "Berlin" => new TimeOnly(17, 0),
+        "Cairo" => new TimeOnly(16, 0),
+        _ => new TimeOnly(18, 0)
+    };
+}
