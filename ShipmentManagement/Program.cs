@@ -1,4 +1,5 @@
 ﻿// Task 01
+using System.Text;
 string reference;
 
 while (true)
@@ -26,3 +27,56 @@ while (true)
 }
 
 Console.WriteLine(reference); // temporary: for testing only
+
+
+
+// Task 02
+string customerName;
+
+while (true)
+{
+    Console.Write("Customer name: ");
+    string input = (Console.ReadLine() ?? "").Trim();
+
+    StringBuilder name = new StringBuilder();
+    bool isValid = input.Length > 0;
+    bool startOfWord = true;
+
+    for (int i = 0; isValid && i < input.Length; i++)
+    {
+        char c = input[i];
+
+        if (c == ' ')
+        {
+            startOfWord = true;
+        }
+        else if (!char.IsLetter(c))
+        {
+            isValid = false;
+        }
+        else if (startOfWord)
+        {
+            if (name.Length > 0)
+            {
+                name.Append(' ');
+            }
+
+            name.Append(char.ToUpperInvariant(c));
+            startOfWord = false;
+        }
+        else
+        {
+            name.Append(char.ToLowerInvariant(c));
+        }
+    }
+
+    if (isValid)
+    {
+        customerName = name.ToString();
+        break;
+    }
+
+    Console.WriteLine("Invalid name. Use letters and spaces only.");
+}
+
+Console.WriteLine($"[{customerName}]"); // temporary: for testing only
