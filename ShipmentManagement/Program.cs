@@ -216,3 +216,62 @@ static string ToTimeZoneId(string center)
     };
 }
 
+// Task 05
+TimeOnly opening = GetOpeningTime(origin);
+TimeOnly cutoff = GetCutoffTime(origin);
+DateOnly registrationDate = DateOnly.FromDateTime(registrationLocal);
+TimeOnly registrationTime = TimeOnly.FromDateTime(registrationLocal);
+bool isWorkingDay = IsWorkingDay(origin, registrationDate.DayOfWeek);
+DateTime dispatchLocal;
+
+if (isWorkingDay && registrationTime < opening)
+{
+    dispatchLocal = registrationDate.ToDateTime(opening);
+}
+else if (isWorkingDay && registrationTime <= cutoff)
+{
+    dispatchLocal = registrationLocal;
+}
+else
+{
+    DateOnly nextDay = registrationDate.AddDays(1);
+
+    while (!IsWorkingDay(origin, nextDay.DayOfWeek))
+    {
+        nextDay = nextDay.AddDays(1);
+    }
+
+    dispatchLocal = nextDay.ToDateTime(opening);
+}
+
+DateTime dispatchUtc = TimeZoneInfo.ConvertTimeToUtc(dispatchLocal, originZone);
+TimeZoneInfo destinationZone = TimeZoneInfo.FindSystemTimeZoneById(ToTimeZoneId(destination));
+DateTime dispatchDestination = TimeZoneInfo.ConvertTimeFromUtc(dispatchUtc, destinationZone);
+
+// temporary
+Console.WriteLine($"[dispatch {dispatchLocal:yyyy-MM-dd HH:mm} | UTC {dispatchUtc:HH:mm} | destination {dispatchDestination:HH:mm}]");
+
+static bool IsWorkingDay(string center, DayOfWeek day)
+{
+    return center switch
+    {
+        "Berlin" => day != DayOfWeek.Saturday && day != DayOfWeek.Sunday,
+        "Cairo" => day != DayOfWeek.Friday && day != DayOfWeek.Saturday,
+        _ => day != DayOfWeek.Sunday
+    };
+}
+
+static TimeOnly GetOpeningTime(string center)
+{
+    return center == "Cairo" ? new TimeOnly(9, 0) : new TimeOnly(8, 0);
+}
+
+static TimeOnly GetCutoffTime(string center)
+{
+    return center switch
+    {
+        "Berlin" => new TimeOnly(15, 0),
+        "Cairo" => new TimeOnly(14, 0),
+        _ => new TimeOnly(16, 0)
+    };
+}
