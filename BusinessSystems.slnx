@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ExamManagement/ExamManagement.csproj" Id="390d37a1-a7b1-4248-b990-922fc347dc92" />
+  <Project Path="ShipmentBenchmarks/ShipmentBenchmarks.csproj" />
+  <Project Path="ShipmentManagement/ShipmentManagement.csproj" Id="d0d31dc5-1044-41b7-a18a-1f5aaf0c0be9" />
+</Solution>
