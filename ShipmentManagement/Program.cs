@@ -1,5 +1,9 @@
 ﻿// Task 01
 using System.Text;
+using System.Globalization;
+
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 string reference;
 
 while (true)
@@ -154,3 +158,61 @@ static string ToCenterName(string input)
         _ => ""
     };
 }
+
+
+// Task 04
+TimeZoneInfo originZone = TimeZoneInfo.FindSystemTimeZoneById(ToTimeZoneId(origin));
+DateTime registrationLocal;
+
+while (true)
+{
+    Console.Write("Registration date (yyyy-MM-dd): ");
+    string dateText = (Console.ReadLine() ?? "").Trim();
+
+    Console.Write("Registration time (HH:mm): ");
+    string timeText = (Console.ReadLine() ?? "").Trim();
+
+    bool isDateValid = DateOnly.TryParseExact(dateText, "yyyy-MM-dd",
+        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date);
+
+    bool isTimeValid = TimeOnly.TryParseExact(timeText, "HH:mm",
+        CultureInfo.InvariantCulture, DateTimeStyles.None, out TimeOnly time);
+
+    // Years 1 and 9999 are rejected so later date math cannot overflow.
+    if (!isDateValid || !isTimeValid || date.Year == 1 || date.Year == 9999)
+    {
+        Console.WriteLine("Invalid date or time.");
+        continue;
+    }
+
+    registrationLocal = date.ToDateTime(time);
+
+    if (originZone.IsInvalidTime(registrationLocal))
+    {
+        Console.WriteLine("This time does not exist. Enter another time.");
+    }
+    else if (originZone.IsAmbiguousTime(registrationLocal))
+    {
+        Console.WriteLine("This time happens twice. Enter another time.");
+    }
+    else
+    {
+        break;
+    }
+}
+
+DateTime registrationUtc = TimeZoneInfo.ConvertTimeToUtc(registrationLocal, originZone);
+
+// temporary
+Console.WriteLine($"[local {registrationLocal:yyyy-MM-dd HH:mm} | UTC {registrationUtc:yyyy-MM-dd HH:mm}]");
+
+static string ToTimeZoneId(string center)
+{
+    return center switch
+    {
+        "Berlin" => "Europe/Berlin",
+        "Cairo" => "Africa/Cairo",
+        _ => "Asia/Dubai"
+    };
+}
+
